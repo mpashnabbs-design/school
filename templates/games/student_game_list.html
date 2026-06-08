@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}بازی‌های من{% endblock %}
+{% block extra_head %}
+<link href="{% static 'css/games/play.css' %}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <h1 class="text-2xl font-bold">بازی‌های ریاضی</h1>
+    {% if games %}
+    <div class="grid gap-4 md:grid-cols-2">
+        {% for game in games %}
+        <div class="card bg-base-100 shadow hover:shadow-lg transition overflow-hidden">
+            <div class="game-card-theme game-card-theme-{{ game.theme|default:'quiz' }}"></div>
+            <div class="card-body">
+                <div class="flex items-center gap-3">
+                    {% if game.theme == 'market' %}
+                    <img src="{% static 'img/games/char-market.svg' %}" alt="" width="48" height="48" class="game-char-img">
+                    {% elif game.theme == 'space' %}
+                    <img src="{% static 'img/games/char-space.svg' %}" alt="" width="48" height="48" class="game-char-img">
+                    {% else %}
+                    <img src="{% static 'img/games/char-quiz.svg' %}" alt="" width="48" height="48" class="game-char-img">
+                    {% endif %}
+                    <div>
+                        <h2 class="card-title text-lg">{{ game.title }}</h2>
+                        <p class="text-sm">{{ game.get_theme_display }} — {{ game.question_count }} سوال</p>
+                    </div>
+                </div>
+                <a href="{% url 'games:play' game.pk %}" class="btn btn-primary">شروع بازی</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <span>هنوز بازی فعالی برای کلاس شما منتشر نشده — معلم از کتاب درسی بازی می‌سازد.</span>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}{{ game.title }}{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{% url 'games:list' %}" class="btn btn-ghost btn-sm">← لیست بازی‌ها</a>
+            <h1 class="text-2xl font-bold">{{ game.title }}</h1>
+            {% if game.is_published %}
+            <span class="badge badge-success">منتشر شده</span>
+            {% else %}
+            <span class="badge badge-warning">پیش‌نویس</span>
+            {% endif %}
+        </div>
+        <form method="post" action="{% url 'games:delete' game.pk %}" onsubmit="return confirm('بازی و همه گزارش‌ها حذف شود؟');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-error btn-outline btn-sm">حذف بازی</button>
+        </form>
+    </div>
+
+    <div class="card bg-base-100 shadow">
+        <div class="card-body">
+            <p><strong>پایه/کلاس:</strong> {{ game.target_label }}</p>
+            <p><strong>کتاب:</strong> {{ game.textbook.title }}</p>
+            <p><strong>تم:</strong> {{ game.get_theme_display }}</p>
+            <p><strong>سوالات:</strong> {{ game.question_count }}</p>
+            <div class="flex flex-wrap gap-2 mt-4">
+                {% if not game.is_published %}
+                <form method="post" action="{% url 'games:publish' game.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-sm">انتشار برای دانش‌آموزان</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div class="stat bg-base-100 shadow rounded-lg">
+            <div class="stat-title">تعداد بازی</div>
+            <div class="stat-value">{{ stats.total|default:0 }}</div>
+        </div>
+        <div class="stat bg-base-100 shadow rounded-lg">
+            <div class="stat-title">میانگین نمره</div>
+            <div class="stat-value text-primary">{% if stats.avg_score %}{{ stats.avg_score|floatformat:0 }}%{% else %}—{% endif %}</div>
+        </div>
+        <div class="stat bg-base-100 shadow rounded-lg">
+            <div class="stat-title">میانگین راهنمایی</div>
+            <div class="stat-value">{% if stats.avg_hints %}{{ stats.avg_hints|floatformat:1 }}{% else %}—{% endif %}</div>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 shadow">
+        <div class="card-body">
+            <h2 class="card-title">گزارش دانش‌آموزان</h2>
+            {% if attempts %}
+            <div class="overflow-x-auto">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>دانش‌آموز</th>
+                            <th>نمره</th>
+                            <th>درست</th>
+                            <th>راهنما</th>
+                            <th>زمان</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in attempts %}
+                        <tr>
+                            <td>{{ a.student.get_full_name|default:a.student.username }}</td>
+                            <td><strong>{{ a.score }}%</strong></td>
+                            <td>{{ a.correct_count }}/{{ a.total_questions }}</td>
+                            <td>{{ a.hints_total }}</td>
+                            <td>{{ a.completed_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <a href="{% url 'games:attempt_detail' game.pk a.pk %}" class="btn btn-xs btn-outline">جزئیات</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-gray-500">هنوز دانش‌آموزی این بازی را انجام نداده.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

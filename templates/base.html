@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="schoolai">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}School-Ai{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <style>
+        body { font-family: Vazirmatn, system-ui, sans-serif; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <div class="navbar bg-base-100 shadow-sm px-4 lg:px-8">
+        <div class="flex-1 flex items-center gap-2">
+            <a href="{% url 'home' %}" class="btn btn-ghost text-xl text-primary font-bold">School-Ai</a>
+            {% if user.is_authenticated %}
+            <a href="{% url user.dashboard_url_name %}" class="btn btn-sm btn-primary">داشبورد</a>
+            {% endif %}
+        </div>
+        <div class="flex-none gap-2">
+            {% if user.is_authenticated %}
+                <span class="badge badge-outline">{{ user.get_role_display|default:user.role }}</span>
+                {% if can_import_users %}
+                    <a href="{% url 'imports:import_users' %}" class="btn btn-sm btn-primary">Import Excel</a>
+                {% endif %}
+                <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-ghost">خروج</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <main class="container mx-auto px-4 py-8 max-w-5xl">
+        {% if messages %}
+            <div class="space-y-2 mb-6">
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    {% if user.is_authenticated %}
+    <script>window.SCHOOL_AI_USER_ID = {{ user.id }};</script>
+    <script src="{% static 'js/notifications.js' %}"></script>
+    {% endif %}
+</body>
+</html>

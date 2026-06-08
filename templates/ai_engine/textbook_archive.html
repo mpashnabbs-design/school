@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}آرشیو کتاب‌های درسی{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold">آرشیو مدرسه</h1>
+            <p class="text-sm text-gray-600 mt-1">
+                PDF یک‌بار آپلود می‌شود — معلمان بدون آپلود مجدد از کتاب استفاده می‌کنند.
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'ai_engine:textbook_list' %}" class="btn btn-outline btn-sm">کتاب‌های من</a>
+            <a href="{% url 'ai_engine:question_bank' %}" class="btn btn-ghost btn-sm">بانک سوالات</a>
+        </div>
+    </div>
+
+    {% if can_upload and upload_form %}
+    <div class="card bg-base-100 shadow">
+        <div class="card-body space-y-4">
+            <h2 class="card-title text-lg">افزودن PDF به آرشیو</h2>
+            <p class="text-sm text-gray-600">معاون/مدیر — کتاب را یک‌بار برای کل مدرسه آپلود کنید.</p>
+            <form method="post" enctype="multipart/form-data" class="grid gap-4 md:grid-cols-2">
+                {% csrf_token %}
+                {% for field in upload_form %}
+                <div class="form-control {% if field.name == 'pdf_file' %}md:col-span-2{% endif %}">
+                    <label class="label"><span class="label-text">{{ field.label }}</span></label>
+                    {{ field }}
+                    {% if field.help_text %}<p class="text-xs text-gray-500 mt-1">{{ field.help_text }}</p>{% endif %}
+                    {% if field.errors %}<p class="text-error text-sm">{{ field.errors.0 }}</p>{% endif %}
+                </div>
+                {% endfor %}
+                <div class="md:col-span-2">
+                    <button type="submit" class="btn btn-primary">ذخیره در آرشیو</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% elif not can_upload %}
+    <div class="alert alert-info">
+        <span>کتاب‌های آماده مدرسه را انتخاب کنید — نیازی به آپلود PDF نیست.</span>
+    </div>
+    {% endif %}
+
+    <div class="card bg-base-100 shadow">
+        <div class="card-body">
+            <h2 class="card-title text-xl">کتاب‌های آرشیو</h2>
+            {% if archive_books %}
+            <div class="overflow-x-auto">
+                <table class="table table-zebra table-sm">
+                    <thead>
+                        <tr>
+                            <th>عنوان</th>
+                            <th>پایه</th>
+                            <th>سوالات</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in archive_books %}
+                        <tr>
+                            <td class="font-medium">{{ book.title }}</td>
+                            <td>{{ book.grade.title }}</td>
+                            <td>
+                                {% with total=book.total_questions|default:book.total_question_count approved=book.approved_questions|default:book.approved_question_count %}
+                                {{ total }} / <span class="text-success">{{ approved }}</span>
+                                {% endwith %}
+                            </td>
+                            <td><span class="badge badge-sm badge-outline">{{ book.get_status_display }}</span></td>
+                            <td>
+                                <div class="flex flex-wrap gap-1">
+                                    <a href="{% url 'ai_engine:textbook_detail' book.pk %}" class="btn btn-xs btn-ghost">جزئیات</a>
+                                    {% if book.pk in adopted_ids %}
+                                    <span class="badge badge-success badge-sm">در کتاب‌های من</span>
+                                    {% else %}
+                                    <form method="post" action="{% url 'ai_engine:textbook_adopt' book.pk %}" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-xs btn-primary">افزودن به کتاب‌های من</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-gray-500 py-8 text-center">هنوز کتابی در آرشیو نیست.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

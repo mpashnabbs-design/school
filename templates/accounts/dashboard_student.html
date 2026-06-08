@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}داشبورد دانش‌آموز{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="card bg-base-100 shadow">
+        <div class="card-body">
+            <h1 class="card-title text-2xl">سلام {{ user.first_name }}!</h1>
+            <p>بازی‌های ریاضی از سوالات کتاب درسی معلم شما.</p>
+            <a href="{% url 'games:student_list' %}" class="btn btn-primary btn-sm mt-2">همه بازی‌ها</a>
+        </div>
+    </div>
+
+    {% if games %}
+    <div class="grid gap-4 md:grid-cols-2">
+        {% for game in games %}
+        <div class="card bg-base-100 shadow">
+            <div class="card-body">
+                <h2 class="card-title text-lg">{{ game.title }}</h2>
+                <p class="text-sm">{{ game.get_theme_display }} — {{ game.question_count }} سوال</p>
+                <a href="{% url 'games:play' game.pk %}" class="btn btn-primary btn-sm">شروع</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <span>هنوز بازی فعالی منتشر نشده — معلم از کتاب PDF بازی می‌سازد.</span>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

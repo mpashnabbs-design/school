@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}بانک سوالات{% endblock %}
+{% block extra_head %}
+<style>
+.question-figure-thumb {
+    max-width: 140px;
+    max-height: 100px;
+    object-fit: contain;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(0,0,0,.08);
+    background: #fff;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold">بانک سوالات</h1>
+            <p class="text-sm text-gray-600 mt-1">همه سوالات استخراج‌شده از PDF — جستجو، فیلتر، تأیید گروهی</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'ai_engine:textbook_list' %}" class="btn btn-outline btn-sm">آپلود PDF</a>
+            <a href="{% url 'games:list' %}" class="btn btn-accent btn-sm">بازی‌های من</a>
+            <a href="{% url 'accounts:dashboard_teacher' %}" class="btn btn-ghost btn-sm">داشبورد</a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="stat bg-base-100 shadow rounded-lg">
+            <div class="stat-title">کل</div>
+            <div class="stat-value text-primary text-2xl">{{ stats.total }}</div>
+            {% if has_active_filter %}
+            <div class="stat-desc text-xs">فیلتر: {{ filtered_stats.total }}</div>
+            {% endif %}
+        </div>
+        <div class="stat bg-base-100 shadow rounded-lg">
+            <div class="stat-title">تأیید شده</div>
+            <div class="stat-value text-success text-2xl">{{ stats.approved }}</div>
+            {% if has_active_filter %}
+            <div class="stat-desc text-xs">فیلتر: {{ filtered_stats.approved }}</div>
+            {% endif %}
+        </div>
+        <div class="stat bg-base-100 shadow rounded-lg">
+            <div class="stat-title">در انتظار</div>
+            <div class="stat-value text-warning text-2xl">{{ stats.pending }}</div>
+            {% if has_active_filter %}
+            <div class="stat-desc text-xs">فیلتر: {{ filtered_stats.pending }}</div>
+            {% endif %}
+        </div>
+        <div class="stat bg-base-100 shadow rounded-lg">
+            <div class="stat-title">رد شده</div>
+            <div class="stat-value text-error text-2xl">{{ stats.rejected }}</div>
+            {% if has_active_filter %}
+            <div class="stat-desc text-xs">فیلتر: {{ filtered_stats.rejected }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if textbooks %}
+    <div class="card bg-base-100 shadow">
+        <div class="card-body space-y-4">
+            <h2 class="card-title text-lg">استخراج سوال از PDF</h2>
+            <p class="text-sm text-gray-600">کتاب را انتخاب کنید — بعد از استخراج به صفحه همان کتاب هدایت می‌شوید.</p>
+            {% if puter_browser_mode %}
+            <div class="alert alert-info alert-sm"><span>Puter.js — استخراج در مرورگر، بدون API key</span></div>
+            {% elif not ai_configured %}
+            <div class="alert alert-error alert-sm"><span>AI_API_KEY در .env تنظیم نشده است.</span></div>
+            {% endif %}
+            <form method="post" action="{% url 'ai_engine:question_bank_extract' %}" class="flex flex-wrap gap-4 items-end">
+                {% csrf_token %}
+                <div class="form-control min-w-[200px]">
+                    <label class="label py-0"><span class="label-text text-xs">{{ extract_form.textbook.label }}</span></label>
+                    {{ extract_form.textbook }}
+                </div>
+                <div class="form-control">
+                    <label class="label py-0"><span class="label-text text-xs">{{ extract_form.max_questions.label }}</span></label>
+                    {{ extract_form.max_questions }}
+                </div>
+                <div class="form-control">
+                    <label class="label py-0"><span class="label-text text-xs">{{ extract_form.target_difficulty.label }}</span></label>
+                    {{ extract_form.target_difficulty }}
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" {% if not ai_configured %}disabled{% endif %}>استخراج AI</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card bg-base-100 shadow">
+        <div class="card-body">
+            <h2 class="card-title text-lg mb-2">فیلتر و جستجو</h2>
+            <form method="get" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                {% for field in filter_form %}
+                <div class="form-control">
+                    <label class="label py-0"><span class="label-text text-xs">{{ field.label }}</span></label>
+                    {{ field }}
+                </div>
+                {% endfor %}
+                <div class="form-control justify-end">
+                    <label class="label py-0 invisible">.</label>
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm">اعمال</button>
+                        <a href="{% url 'ai_engine:question_bank' %}" class="btn btn-ghost btn-sm">پاک</a>
+                    </div>
+                </div>
+            </form>
+            {% if topics %}
+            <div class="flex flex-wrap gap-2 mt-4">
+                <span class="text-xs text-gray-500">موضوعات:</span>
+                {% for t in topics %}
+                <a href="?topic={{ t|urlencode }}" class="badge badge-outline badge-sm">{{ t }}</a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <form method="post" action="{% url 'ai_engine:question_bank_bulk' %}" id="bank-bulk-form">
+        {% csrf_token %}
+        <input type="hidden" name="bank_query" value="{{ bank_query }}">
+        <div class="flex flex-wrap gap-2 mb-4">
+            <button type="submit" name="action" value="approve" class="btn btn-success btn-sm"
+                onclick="return confirmBulk('تأیید سوالات انتخاب‌شده؟')">تأیید انتخاب‌شده</button>
+            <button type="submit" name="action" value="reject" class="btn btn-error btn-outline btn-sm"
+                onclick="return confirmBulk('رد سوالات انتخاب‌شده؟')">رد انتخاب‌شده</button>
+            <button type="submit" name="action" value="delete" class="btn btn-ghost btn-sm"
+                onclick="return confirmBulk('حذف دائمی سوالات انتخاب‌شده؟')">حذف انتخاب‌شده</button>
+            <button type="submit" name="action" value="approve_all_pending" class="btn btn-outline btn-sm"
+                onclick="return confirm('تأیید همه سوالات در انتظار؟')">تأیید همه در انتظار</button>
+        </div>
+    </form>
+
+    <div class="card bg-base-100 shadow overflow-hidden">
+        {% if questions %}
+        <div class="overflow-x-auto">
+            <table class="table table-zebra">
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" class="checkbox checkbox-sm" id="select-all"></th>
+                        <th>سوال</th>
+                        <th>پاسخ</th>
+                        <th>پایه</th>
+                        <th>موضوع</th>
+                        <th>سختی</th>
+                        <th>وضعیت</th>
+                        <th>بازی</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for q in questions %}
+                    <tr class="{% if q.status == 'rejected' %}opacity-60{% endif %}">
+                        <td>
+                            <input type="checkbox" form="bank-bulk-form" name="question_ids" value="{{ q.pk }}"
+                                class="checkbox checkbox-sm row-check">
+                        </td>
+                        <td class="max-w-xs">
+                            <div>{{ q.text }}</div>
+                            {% if q.figure_image %}
+                            <img src="{{ q.figure_image.url }}" alt="شکل" class="question-figure-thumb mt-2">
+                            {% endif %}
+                        </td>
+                        <td>{{ q.answer }}</td>
+                        <td class="text-sm">{{ q.textbook.target_label }}</td>
+                        <td>{{ q.topic }}</td>
+                        <td>{{ q.difficulty }}</td>
+                        <td>
+                            {% if q.status == 'approved' %}
+                            <span class="badge badge-success badge-sm">{{ q.get_status_display }}</span>
+                            {% elif q.status == 'rejected' %}
+                            <span class="badge badge-error badge-sm">{{ q.get_status_display }}</span>
+                            {% else %}
+                            <span class="badge badge-ghost badge-sm">{{ q.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if q.textbook.can_create_game %}
+                            <a href="{% url 'games:create' q.textbook_id %}" class="btn btn-xs btn-accent">ساخت بازی</a>
+                            {% else %}
+                            <span class="text-xs text-gray-400" title="ابتدا سوالات را تأیید کنید">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="flex gap-1 flex-wrap">
+                                <a href="{% url 'ai_engine:question_edit' q.textbook_id q.pk %}?next=bank&amp;bank_query={{ bank_query|urlencode }}" class="btn btn-xs btn-ghost">ویرایش</a>
+                                {% if q.status != 'approved' %}
+                                <form method="post" action="{% url 'ai_engine:question_approve' q.textbook_id q.pk %}" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="bank">
+                                    <input type="hidden" name="bank_query" value="{{ bank_query }}">
+                                    <button type="submit" class="btn btn-xs btn-success">تأیید</button>
+                                </form>
+                                {% endif %}
+                                {% if q.status != 'rejected' %}
+                                <form method="post" action="{% url 'ai_engine:question_reject' q.textbook_id q.pk %}" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="bank">
+                                    <input type="hidden" name="bank_query" value="{{ bank_query }}">
+                                    <button type="submit" class="btn btn-xs btn-error btn-outline">رد</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="card-body text-center py-12 text-gray-500">
+            <p>سوالی یافت نشد.</p>
+            <p class="text-sm mt-2">از باکس «استخراج سوال از PDF» بالا، تعداد (مثلاً ۵) و سختی را تنظیم کنید.</p>
+            <a href="{% url 'ai_engine:textbook_list' %}" class="btn btn-outline btn-sm mt-4">آپلود PDF جدید</a>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="flex justify-center gap-2">
+        {% if page_obj.has_previous %}
+        <a href="?{{ bank_query }}&amp;page={{ page_obj.previous_page_number }}" class="btn btn-sm">قبلی</a>
+        {% endif %}
+        <span class="btn btn-sm btn-disabled">صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?{{ bank_query }}&amp;page={{ page_obj.next_page_number }}" class="btn btn-sm">بعدی</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+(function () {
+    var selectAll = document.getElementById('select-all');
+    if (!selectAll) return;
+    selectAll.addEventListener('change', function () {
+        document.querySelectorAll('.row-check').forEach(function (cb) {
+            cb.checked = selectAll.checked;
+        });
+    });
+})();
+function confirmBulk(msg) {
+    var n = document.querySelectorAll('.row-check:checked').length;
+    if (n === 0) { alert('حداقل یک سوال انتخاب کنید.'); return false; }
+    return confirm(msg + ' (' + n + ' مورد)');
+}
+</script>
+{% endblock %}

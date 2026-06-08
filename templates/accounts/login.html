@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}ورود | School-Ai{% endblock %}
+{% block content %}
+<div class="hero min-h-[70vh]">
+    <div class="hero-content w-full max-w-md">
+        <div class="card bg-base-100 shadow-xl w-full">
+            <div class="card-body">
+                <h1 class="card-title text-2xl justify-center mb-4">ورود به School-Ai</h1>
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-error text-sm">
+                    {% for error in form.non_field_errors %}
+                    <span>{{ error }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    {% if redirect_field_value %}
+                    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                    {% endif %}
+                    <label class="form-control w-full">
+                        <span class="label-text">نام کاربری</span>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                        <span class="text-error text-xs mt-1">{{ form.username.errors.0 }}</span>
+                        {% endif %}
+                        <span class="label-text-alt text-gray-500 mt-1">
+                            دانش‌آموز / معلم / معاون: کد ملی | والد: کد ملی+پایه
+                        </span>
+                    </label>
+                    <label class="form-control w-full">
+                        <span class="label-text">رمز عبور</span>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                        <span class="text-error text-xs mt-1">{{ form.password.errors.0 }}</span>
+                        {% endif %}
+                        <span class="label-text-alt text-gray-500 mt-1">
+                            دانش‌آموز / معلم / معاون: کد ملی | والد: همان نام کاربری
+                        </span>
+                    </label>
+                    <button type="submit" class="btn btn-primary w-full">ورود</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

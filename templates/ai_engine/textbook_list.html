@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}کتاب‌های درسی{% endblock %}
+{% block content %}
+{% if not ai_configured %}
+<div class="alert alert-error mb-6">
+    <span><strong>AI وصل نیست:</strong> <code>AI_API_KEY</code> در فایل <code>.env</code> خالی است — دکمه استخراج غیرفعال است.</span>
+</div>
+{% endif %}
+{% if not teacher_has_assignments %}
+<div class="alert alert-error mb-6">
+    <span>پایه و کلاس خالی است چون هنوز <strong>انتساب معلم</strong> ثبت نشده — از Admin درخواست کنید.</span>
+</div>
+{% endif %}
+<div class="grid gap-6 lg:grid-cols-2">
+    <div class="card bg-base-100 shadow">
+        <div class="card-body space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+                <h1 class="card-title text-2xl">آپلود PDF جدید (شخصی)</h1>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{% url 'ai_engine:textbook_archive' %}" class="btn btn-primary btn-sm">آرشیو مدرسه</a>
+                    <a href="{% url 'ai_engine:question_bank' %}" class="btn btn-outline btn-sm">بانک سوالات</a>
+                </div>
+            </div>
+            <p class="text-sm text-gray-600">فقط وقتی PDF جدید دارید — برای کتاب‌های موجود از <a href="{% url 'ai_engine:textbook_archive' %}" class="link link-primary">آرشیو</a> استفاده کنید.</p>
+            {% if school %}
+            <span class="badge badge-outline">{{ school.get_school_type_display }}</span>
+            {% endif %}
+            <p class="text-sm text-gray-600">
+                {% if is_elementary %}
+                مدرسه دبستان — فقط پایه و کلاس (الف/ب) نمایش داده می‌شود.
+                {% elif is_high_school %}
+                مدرسه دبیرستان — فقط پایه و رشته نمایش داده می‌شود.
+                {% else %}
+                فایل PDF را آپلود کنید؛ سپس با AI سوالات استخراج می‌شوند.
+                {% endif %}
+            </p>
+            <form method="post" enctype="multipart/form-data" class="space-y-4">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-control">
+                    <label class="label"><span class="label-text">{{ field.label }}</span></label>
+                    {{ field }}
+                    {% if field.help_text %}
+                    <p class="text-xs text-gray-500 mt-1">{{ field.help_text }}</p>
+                    {% endif %}
+                    {% if field.errors %}
+                    <p class="text-error text-sm mt-1">{{ field.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary">آپلود PDF</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 shadow">
+        <div class="card-body">
+            <h2 class="card-title text-xl">فایل‌های آپلودشده</h2>
+            {% if textbooks %}
+            <div class="overflow-x-auto">
+                <table class="table table-zebra table-sm">
+                    <thead>
+                        <tr>
+                            <th>عنوان</th>
+                            <th>پایه</th>
+                            <th>سوالات (کل / تأیید)</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in textbooks %}
+                        <tr class="{% if book.status == 'failed' %}bg-red-50{% elif book.status == 'extracting' %}bg-blue-50{% endif %}">
+                            <td>
+                                <div class="font-medium">{{ book.title }}</div>
+                                <div class="text-xs text-gray-500">{{ book.created_at|date:"Y/m/d H:i" }}</div>
+                            </td>
+                            <td class="text-sm">{{ book.target_label }}</td>
+                            <td class="text-sm whitespace-nowrap">
+                                {% with total=book.total_questions|default:book.total_question_count approved=book.approved_questions|default:book.approved_question_count %}
+                                {% if book.status == 'uploaded' and not total %}
+                                —
+                                {% else %}
+                                <span>{{ total }}</span><span class="text-gray-400"> / </span><span class="text-success">{{ approved }}</span>
+                                {% endif %}
+                                {% endwith %}
+                            </td>
+                            <td>
+                                {% if book.status == 'approved' %}
+                                <span class="badge badge-success badge-sm">{{ book.get_status_display }}</span>
+                                {% elif book.status == 'pending_review' or book.status == 'ready' %}
+                                <span class="badge badge-warning badge-sm">{{ book.get_status_display }}</span>
+                                {% elif book.status == 'extracting' %}
+                                <span class="badge badge-info badge-sm">در حال استخراج…</span>
+                                {% elif book.status == 'failed' %}
+                                <span class="badge badge-error badge-sm">{{ book.get_status_display }}</span>
+                                {% if book.error_message %}
+                                <p class="text-xs text-error mt-1 max-w-xs" title="{{ book.error_message }}">{{ book.error_message|truncatechars:60 }}</p>
+                                {% endif %}
+                                {% elif book.status == 'uploaded' %}
+                                <span class="badge badge-ghost badge-sm">آماده استخراج</span>
+                                {% if not ai_configured %}
+                                <p class="text-xs text-warning mt-1">AI وصل نیست</p>
+                                {% endif %}
+                                {% else %}
+                                <span class="badge badge-ghost badge-sm">{{ book.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="flex flex-wrap gap-1">
+                                    <a href="{% url 'ai_engine:textbook_detail' book.pk %}" class="btn btn-xs btn-ghost">جزئیات</a>
+                                    {% if book.can_extract %}
+                                        {% if ai_configured %}
+                                        <form method="post" action="{% url 'ai_engine:textbook_extract' book.pk %}" class="inline flex flex-wrap gap-1 items-center">
+                                            {% csrf_token %}
+                                            <input type="number" name="max_questions" value="{{ book.extract_max_questions|default:5 }}"
+                                                min="1" max="50" class="input input-bordered input-xs w-14" title="تعداد سوال">
+                                            <select name="target_difficulty" class="select select-bordered select-xs w-20" title="سختی">
+                                                <option value="1" {% if book.extract_target_difficulty == 1 %}selected{% endif %}>۱</option>
+                                                <option value="2" {% if book.extract_target_difficulty|default:2 == 2 %}selected{% endif %}>۲</option>
+                                                <option value="3" {% if book.extract_target_difficulty == 3 %}selected{% endif %}>۳</option>
+                                            </select>
+                                            <button type="submit" class="btn btn-xs btn-primary">
+                                                {% with total=book.total_questions|default:book.total_question_count %}
+                                                {% if total %}مجدد{% else %}استخراج{% endif %}
+                                                {% endwith %}
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <button type="button" class="btn btn-xs btn-disabled" title="AI_API_KEY لازم است">استخراج</button>
+                                        {% endif %}
+                                    {% elif book.status == 'extracting' %}
+                                    <span class="text-xs text-gray-500">صبر…</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-gray-500">هنوز PDF آپلود نشده.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

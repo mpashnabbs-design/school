@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}ساخت بازی{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto space-y-6">
+    <a href="{% url 'ai_engine:textbook_detail' textbook.pk %}" class="btn btn-ghost btn-sm">← بازگشت به کتاب</a>
+    <div class="card bg-base-100 shadow">
+        <div class="card-body">
+            <h1 class="card-title text-2xl">ساخت بازی</h1>
+            <p class="text-sm text-gray-600">کتاب: <strong>{{ textbook.title }}</strong></p>
+            <p class="text-sm">{{ approved_count }} سوال تأییدشده در بازی قرار می‌گیرد.</p>
+            <form method="post" class="space-y-4 mt-4">
+                {% csrf_token %}
+                <div class="form-control">
+                    <label class="label"><span class="label-text">{{ form.title.label }}</span></label>
+                    {{ form.title }}
+                </div>
+                <div class="form-control">
+                    <label class="label"><span class="label-text">{{ form.theme.label }}</span></label>
+                    {{ form.theme }}
+                </div>
+                <label class="label cursor-pointer justify-start gap-3">
+                    {{ form.publish }}
+                    <span class="label-text">{{ form.publish.label }}</span>
+                </label>
+                <button type="submit" class="btn btn-primary w-full">ساخت بازی</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

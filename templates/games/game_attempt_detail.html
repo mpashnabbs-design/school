@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}{{ game.title }} — گزارش{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center gap-3">
+        <a href="{% url 'games:detail' game.pk %}" class="btn btn-ghost btn-sm">← بازگشت</a>
+        <h1 class="text-2xl font-bold">گزارش {{ attempt.student.get_full_name|default:attempt.student.username }}</h1>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="stat bg-base-100 shadow rounded-lg">
+            <div class="stat-title">نمره</div>
+            <div class="stat-value text-primary">{{ attempt.score }}%</div>
+        </div>
+        <div class="stat bg-base-100 shadow rounded-lg">
+            <div class="stat-title">درست</div>
+            <div class="stat-value text-success">{{ attempt.correct_count }}/{{ attempt.total_questions }}</div>
+        </div>
+        <div class="stat bg-base-100 shadow rounded-lg">
+            <div class="stat-title">راهنمایی AI</div>
+            <div class="stat-value">{{ attempt.hints_total }}</div>
+        </div>
+        <div class="stat bg-base-100 shadow rounded-lg">
+            <div class="stat-title">زمان</div>
+            <div class="stat-value text-sm">{{ attempt.completed_at|date:"Y-m-d H:i" }}</div>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 shadow overflow-hidden">
+        <div class="card-body p-0">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>سوال</th>
+                        <th>پاسخ دانش‌آموز</th>
+                        <th>جواب درست</th>
+                        <th>نتیجه</th>
+                        <th>راهنما</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr class="{% if row.correct %}bg-green-50{% else %}bg-red-50{% endif %}">
+                        <td>{{ forloop.counter }}</td>
+                        <td class="max-w-md">{{ row.question_text }}</td>
+                        <td>{{ row.given|default:"—" }}</td>
+                        <td>{% if row.correct %}—{% else %}{{ row.expected }}{% endif %}</td>
+                        <td>{% if row.correct %}<span class="badge badge-success">درست</span>{% else %}<span class="badge badge-error">غلط</span>{% endif %}</td>
+                        <td>{{ row.hints_used|default:0 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-gray-500">جزئیات ذخیره نشده</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

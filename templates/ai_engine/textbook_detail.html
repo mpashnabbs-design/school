@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% block title %}{{ textbook.title }}{% endblock %}
+{% if source.status == 'extracting' %}
+{% block extra_head %}
+<meta http-equiv="refresh" content="15">
+{% endblock %}
+{% endif %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center gap-3">
+        <a href="{% if textbook.is_archive %}{% url 'ai_engine:textbook_archive' %}{% else %}{% url 'ai_engine:textbook_list' %}{% endif %}" class="btn btn-ghost btn-sm">← بازگشت</a>
+        <h1 class="text-2xl font-bold">{{ textbook.title }}</h1>
+        {% if textbook.is_archive %}
+        <span class="badge badge-primary">آرشیو مدرسه</span>
+        {% elif textbook.is_teacher_copy %}
+        <span class="badge badge-outline">از آرشیو</span>
+        {% endif %}
+        {% if source.status == 'approved' %}
+        <span class="badge badge-success">تأیید نهایی</span>
+        {% elif source.status == 'pending_review' or source.status == 'ready' %}
+        <span class="badge badge-warning">در انتظار تأیید</span>
+        {% elif source.status == 'extracting' %}
+        <span class="badge badge-info">در حال استخراج</span>
+        {% endif %}
+    </div>
+
+    <div class="card bg-base-100 shadow">
+        <div class="card-body space-y-3">
+            <div class="flex flex-wrap gap-4 text-sm items-center">
+                <span><strong>پایه:</strong> {{ textbook.target_label }}</span>
+                <span><strong>وضعیت:</strong> {{ source.get_status_display }}</span>
+                <span class="badge badge-outline">کل: {{ total_count }}</span>
+                <span class="badge badge-success badge-outline">تأیید: {{ approved_count }}</span>
+                <span class="badge badge-warning badge-outline">در انتظار: {{ pending_count }}</span>
+                {% if rejected_count %}<span class="badge badge-error badge-outline">رد: {{ rejected_count }}</span>{% endif %}
+            </div>
+
+            {% if puter_browser_mode %}
+            <div class="alert alert-info alert-sm">
+                <span>استخراج با <strong>Puter + Claude</strong> در مرورگر — API key لازم نیست.</span>
+            </div>
+            {% elif not ai_configured %}
+            <div class="alert alert-error">
+                <span>برای استخراج سوال، <strong>AI_API_KEY</strong> را در <code>.env</code> تنظیم کنید.</span>
+            </div>
+            {% endif %}
+
+            {% if source.status == 'failed' and source.error_message %}
+            <div class="alert alert-error"><span>{{ source.error_message }}</span></div>
+            {% endif %}
+
+            {% if textbook.is_teacher_copy %}
+            <div class="alert alert-info alert-sm">
+                <span>این کتاب از <strong>آرشیو مدرسه</strong> است — PDF و سوالات مشترک هستند.</span>
+            </div>
+            {% elif textbook.is_archive %}
+            <div class="alert alert-info alert-sm">
+                <span>کتاب آرشیو — یک‌بار استخراج کنید؛ معلمان بدون آپلود مجدد استفاده می‌کنند.</span>
+            </div>
+            {% endif %}
+
+            <div class="flex flex-wrap gap-2 items-end">
+                {% if textbook.can_extract %}
+                <form method="post" action="{% url 'ai_engine:textbook_extract' textbook.pk %}" class="flex flex-wrap gap-3 items-end">
+                    {% csrf_token %}
+                    <div class="form-control">
+                        <label class="label py-0"><span class="label-text text-xs">{{ extract_form.max_questions.label }}</span></label>
+                        {{ extract_form.max_questions }}
+                        <p class="text-xs text-gray-500 mt-1">AI ممکن است کمتر از این تعداد بسازد؛ AI دوم سوالات اشتباه را حذف می‌کند.</p>
+                    </div>
+                    <div class="form-control">
+                        <label class="label py-0"><span class="label-text text-xs">{{ extract_form.target_difficulty.label }}</span></label>
+                        {{ extract_form.target_difficulty }}
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        {% if total_count %}استخراج مجدد{% else %}استخراج با AI{% endif %}
+                    </button>
+                </form>
+                {% elif source.status == 'extracting' %}
+                <span class="badge badge-info">در حال استخراج…</span>
+                <p class="text-xs text-gray-500 w-full">AI حدود ۴۵–۹۰ ثانیه طول می‌کشد (استخراج + اعتبارسنج) — این صفحه هر ۱۵ ثانیه خودکار رفرش می‌شود.</p>
+                {% endif %}
+
+                <div class="flex flex-wrap gap-2 w-full">
+                {% if textbook.can_finalize %}
+                <form method="post" action="{% url 'ai_engine:textbook_finalize' textbook.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-sm">تأیید نهایی برای بازی</button>
+                </form>
+                {% endif %}
+
+                {% if pending_count %}
+                <form method="post" action="{% url 'ai_engine:question_bulk_approve' textbook.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline btn-sm">تأیید همه</button>
+                </form>
+                {% endif %}
+
+                <a href="{{ source.resolved_pdf.url }}" target="_blank" class="btn btn-outline btn-sm">مشاهده PDF</a>
+                <a href="{% url 'ai_engine:question_bank' %}?textbook={{ textbook.pk }}" class="btn btn-outline btn-sm">بانک سوالات این کتاب</a>
+                {% if textbook.can_create_game %}
+                <a href="{% url 'games:create' textbook.pk %}" class="btn btn-accent btn-sm">ساخت بازی</a>
+                {% endif %}
+            </div>
+            </div>
+
+            {% if source.status == 'approved' %}
+            <div class="alert alert-success">
+                <span>کتاب تأیید نهایی شده — {{ approved_count }} سوال در بازی قابل استفاده است.</span>
+            </div>
+            {% elif textbook.can_create_game %}
+            <div class="alert alert-success">
+                <span>{{ approved_count }} سوال تأییدشده دارید — «ساخت بازی» را بزنید (تأیید نهایی خودکار انجام می‌شود).</span>
+            </div>
+            {% elif source.is_reviewable and questions %}
+            <div class="alert alert-info">
+                <span>هر سوال را بررسی کنید: ویرایش، تأیید یا رد. سوالات با برچسب «AI تأیید» توسط AI دوم از PDF چک شده‌اند.</span>
+            </div>
+            {% if source.extracted_questions_rejected %}
+            <div class="alert alert-warning">
+                <span><strong>{{ source.extracted_questions_rejected|length }}</strong> سوال توسط AI اعتبارسنج رد شد (ساختگی، جواب اشتباه، یا خیلی ساده).</span>
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    {% if questions %}
+    <div class="card bg-base-100 shadow">
+        <div class="card-body">
+            <h2 class="card-title text-xl">بررسی سوالات</h2>
+            <div class="space-y-4">
+                {% for q in questions %}
+                <div class="border rounded-lg p-4 {% if q.status == 'approved' %}bg-green-50{% elif q.status == 'rejected' %}bg-red-50 opacity-60{% else %}bg-slate-50{% endif %}">
+                    <div class="flex flex-wrap justify-between gap-2 mb-2">
+                        <span class="font-bold">#{{ forloop.counter }}</span>
+                        {% if q.status == 'approved' %}
+                        <span class="badge badge-success">{{ q.get_status_display }}</span>
+                        {% elif q.status == 'rejected' %}
+                        <span class="badge badge-error">{{ q.get_status_display }}</span>
+                        {% else %}
+                        <span class="badge badge-ghost">{{ q.get_status_display }}</span>
+                        {% endif %}
+                        {% if q.ai_verified %}
+                        <span class="badge badge-info badge-outline">AI تأیید</span>
+                        {% endif %}
+                    </div>
+                    <p class="mb-1"><strong>سوال:</strong> {{ q.text }}</p>
+                    {% if q.figure_image %}
+                    <figure class="my-3">
+                        <img src="{{ q.figure_image.url }}" alt="شکل سوال" class="question-figure-thumb max-w-md max-h-48">
+                        <figcaption class="text-xs text-gray-500 mt-1">شکل استخراج‌شده از PDF</figcaption>
+                    </figure>
+                    {% endif %}
+                    <p class="mb-1 text-sm"><strong>پاسخ:</strong> {{ q.answer }} | <strong>سختی:</strong> {{ q.difficulty }} | <strong>موضوع:</strong> {{ q.topic }}</p>
+                    {% if q.validation_note %}
+                    <p class="text-xs text-gray-600 mb-1">اعتبارسنج: {{ q.validation_note }}</p>
+                    {% endif %}
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <a href="{% url 'ai_engine:question_edit' textbook.pk q.pk %}" class="btn btn-xs btn-outline">ویرایش</a>
+                        {% if q.status != 'approved' %}
+                        <form method="post" action="{% url 'ai_engine:question_approve' textbook.pk q.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-xs btn-success">تأیید</button>
+                        </form>
+                        {% endif %}
+                        {% if q.status != 'rejected' %}
+                        <form method="post" action="{% url 'ai_engine:question_reject' textbook.pk q.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-xs btn-error btn-outline">رد</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% elif source.status == 'pending_review' or source.status == 'ready' %}
+    <div class="alert alert-warning">
+        <span>استخراج تمام شد اما سوالی ذخیره نشد.</span>
+        {% if source.extracted_text %}
+        <p class="text-sm mt-2">متن PDF خوانده شد ({{ source.extracted_text|length }} کاراکتر) — دوباره «استخراج» بزنید یا PDF دیگری امتحان کنید.</p>
+        {% else %}
+        <p class="text-sm mt-2">احتمالاً PDF اسکن تصویری است — فایل با متن قابل انتخاب لازم است. Celery لازم نیست؛ استخراج در پس‌زمینه انجام می‌شود.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

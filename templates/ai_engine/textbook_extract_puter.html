@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}استخراج با Puter — {{ textbook.title }}{% endblock %}
+{% block extra_head %}
+<script src="https://js.puter.com/v2/"></script>
+{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+    <a href="{{ detail_url }}" class="btn btn-ghost btn-sm">← بازگشت</a>
+    <div class="card bg-base-100 shadow">
+        <div class="card-body space-y-4">
+            <h1 class="card-title text-xl">استخراج سوال با Claude (Puter)</h1>
+            <p class="text-sm text-gray-600">کتاب: <strong>{{ source.title }}</strong></p>
+            <p class="text-sm">AI در <strong>مرورگر شما</strong> اجرا می‌شود — API key لازم نیست. این صفحه را نبندید.</p>
+            <progress id="puter-progress" class="progress progress-primary w-full" value="0" max="100"></progress>
+            <p id="puter-status" class="text-sm text-gray-700">در حال آماده‌سازی…</p>
+            <div id="puter-error" class="alert alert-error hidden"><span></span></div>
+        </div>
+    </div>
+</div>
+<script>
+    window.SCHOOL_AI_PUTER = {
+        config: {{ puter_config_json|safe }},
+        saveUrl: "{{ save_url }}",
+        detailUrl: "{{ detail_url }}",
+    };
+</script>
+<script src="{% static 'js/puter_extract.js' %}"></script>
+{% endblock %}

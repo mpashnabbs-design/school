@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}داشبورد مدیر{% endblock %}
+{% block content %}
+<div class="card bg-base-100 shadow">
+    <div class="card-body">
+        <h1 class="card-title text-2xl">داشبورد مدیر</h1>
+        <p>مدیریت مدرسه، کاربران و گزارش‌ها.</p>
+        <div class="card-actions">
+            <a href="{% url 'imports:import_users' %}" class="btn btn-primary">Import Excel (کل مدرسه)</a>
+            <a href="/admin/" class="btn btn-outline">پنل Admin</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

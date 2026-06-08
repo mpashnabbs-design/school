@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Import Excel{% endblock %}
+{% block content %}
+<div class="card bg-base-100 shadow">
+    <div class="card-body space-y-4">
+        <h1 class="card-title text-2xl">Import کاربران از Excel</h1>
+
+        {% if caps.scope == 'assigned_classes' %}
+        <div class="alert alert-warning">
+            <div>
+                <p class="font-bold">محدودیت معلم</p>
+                <p>فقط دانش‌آموزان کلاس‌های assigned شما import می‌شوند.</p>
+                <ul class="list-disc list-inside mt-2">
+                    {% for classroom in caps.classrooms %}
+                    <li>{{ classroom }}</li>
+                    {% empty %}
+                    <li>هنوز کلاسی assign نشده.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <span>مدیر/معاون: import کل مدرسه</span>
+        </div>
+        {% endif %}
+
+        <div class="bg-slate-100 rounded-lg p-4 text-sm space-y-2">
+            <p class="font-bold">ساختار Excel:</p>
+            <p><strong>دانش‌آموز (دبستان):</strong> نام | نام خانوادگی | کد ملی | پایه (اول…ششم) | کلاس (الف/ب)</p>
+            <p><strong>دانش‌آموز (دبیرستان):</strong> نام | نام خانوادگی | کد ملی | پایه (هفتم…نهم) | رشته</p>
+            <p><strong>پرسنل:</strong> نام | نام خانوادگی | کد ملی | نقش</p>
+            <p><strong>والدین:</strong> کد ملی فرزند | نام والد (اختیاری)</p>
+            <p class="text-gray-600 mt-2">
+                <strong>دانش‌آموز / معلم / معاون:</strong> username و password = کد ملی<br>
+                <strong>مدیر (import):</strong> username = نام_فامیل_کدملی | password = کد ملی<br>
+                <strong>والدین:</strong> username و password = کد ملی فرزند + عدد پایه (مثلاً 04993708996)<br>
+                والدین به مدرسه متصل نیستند — فقط از طریق ParentChild به فرزند وصل می‌شوند.
+            </p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="space-y-4">
+            {% csrf_token %}
+            <input type="file" name="excel_file" accept=".xlsx,.xls" class="file-input file-input-bordered w-full" required>
+            <button type="submit" class="btn btn-primary">آپلود و Import</button>
+        </form>
+
+        {% if report %}
+        <div class="overflow-x-auto">
+            <table class="table table-zebra">
+                <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>وضعیت</th>
+                        <th>username</th>
+                        <th>پیام</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in report.results %}
+                    <tr>
+                        <td>{{ row.row_number }}</td>
+                        <td>
+                            {% if row.success %}
+                            <span class="badge badge-success">موفق</span>
+                            {% else %}
+                            <span class="badge badge-error">خطا</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ row.username }}</td>
+                        <td>{{ row.message }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

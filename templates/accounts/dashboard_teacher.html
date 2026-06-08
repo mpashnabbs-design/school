@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}داشبورد معلم{% endblock %}
+{% block content %}
+{% if not teacher_has_assignments %}
+<div class="alert alert-error mb-6">
+    <div>
+        <p class="font-bold">کلاسی به شما assign نشده</p>
+        <p>تا مدیر در Admin → «انتساب معلمان» کلاس را وصل نکند، فیلدهای پایه/کلاس خالی می‌مانند و به دانش‌آموز وصل نیستید.</p>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info mb-6">
+    <div>
+        <p class="font-bold">کلاس‌های شما</p>
+        <ul class="list-disc list-inside mt-1">
+            {% for a in teacher_assignments %}
+            <li>{% if a.classroom %}{{ a.classroom }}{% elif a.study_field %}{{ a.study_field }}{% else %}{{ a.grade }}{% endif %}</li>
+            {% endfor %}
+        </ul>
+        <p class="mt-1 text-sm">دانش‌آموزان تحت نظر: {{ teacher_student_count }}</p>
+    </div>
+</div>
+{% endif %}
+<div class="card bg-base-100 shadow">
+    <div class="card-body">
+        <h1 class="card-title text-2xl">داشبورد معلم</h1>
+        <p>مدیریت کلاس‌های خود، import دانش‌آموز و ساخت بازی.</p>
+        <div class="flex flex-wrap gap-3 mt-4">
+            <a href="{% url 'ai_engine:textbook_list' %}" class="btn btn-primary">آپلود PDF و استخراج AI</a>
+            <a href="{% url 'ai_engine:question_bank' %}" class="btn btn-secondary">بانک سوالات</a>
+            <a href="{% url 'games:list' %}" class="btn btn-accent">بازی‌های من</a>
+            {% if can_import %}
+            <a href="{% url 'imports:import_users' %}" class="btn btn-outline">Import Excel (کلاس من)</a>
+            {% endif %}
+        </div>
+        {% if can_import %}
+        <div class="alert alert-warning mt-4">
+            <span>معلم فقط دانش‌آموزان <strong>کلاس‌های assigned</strong> خود را import می‌کند.</span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

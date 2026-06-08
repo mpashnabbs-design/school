@@ -1,0 +1,167 @@
+/* Game themes — SVG characters + decorative shapes (no emoji dependency) */
+.game-shell {
+    color: #fff;
+    min-height: 420px;
+    position: relative;
+    overflow: hidden;
+}
+
+.game-shell .label-text,
+.game-shell .label {
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.game-char-img {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.25));
+}
+
+/* Decorative shapes — always visible */
+.game-shell::before,
+.game-shell::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.15;
+}
+
+.theme-quiz {
+    background: linear-gradient(145deg, #4f46e5 0%, #7c3aed 100%);
+}
+.theme-quiz::before {
+    width: 180px;
+    height: 180px;
+    background: #fbbf24;
+    top: -40px;
+    left: -40px;
+}
+.theme-quiz::after {
+    width: 120px;
+    height: 120px;
+    background: #fff;
+    bottom: -30px;
+    right: -20px;
+}
+.theme-quiz .game-question-box {
+    background: rgba(255, 255, 255, 0.15);
+    border: 2px solid #fbbf24;
+    position: relative;
+    z-index: 1;
+}
+
+.theme-market {
+    background: linear-gradient(145deg, #047857 0%, #065f46 100%);
+}
+.theme-market::before {
+    width: 100px;
+    height: 100px;
+    background: #fde68a;
+    top: 10px;
+    right: -20px;
+    border-radius: 8px;
+    transform: rotate(15deg);
+}
+.theme-market::after {
+    width: 140px;
+    height: 140px;
+    background: #10b981;
+    bottom: -50px;
+    left: -30px;
+}
+.theme-market .game-question-box {
+    background: rgba(255, 255, 255, 0.12);
+    border: 2px solid #fde68a;
+    position: relative;
+    z-index: 1;
+}
+.theme-market .progress {
+    --progress-color: #fde68a;
+}
+
+.theme-space {
+    background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+}
+.theme-space::before {
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    top: 24px;
+    right: 40px;
+    box-shadow: 60px 20px 0 #fff, -30px 80px 0 rgba(255,255,255,.6), 100px 120px 0 rgba(255,255,255,.4);
+    opacity: 0.9;
+}
+.theme-space::after {
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, #38bdf8 0%, transparent 70%);
+    bottom: -80px;
+    right: -60px;
+    opacity: 0.25;
+}
+.theme-space .game-question-box {
+    background: rgba(56, 189, 248, 0.12);
+    border: 2px solid #38bdf8;
+    position: relative;
+    z-index: 1;
+}
+.theme-space .progress {
+    --progress-color: #38bdf8;
+}
+
+#game-play,
+#game-result {
+    position: relative;
+    z-index: 2;
+}
+
+.game-shell .input {
+    background: #fff;
+    color: #1e293b;
+    font-size: 1.25rem;
+    position: relative;
+    z-index: 1;
+}
+.game-shell .input-error {
+    border-color: #f87171 !important;
+    box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.4);
+}
+
+#game-result {
+    background: #f8fafc;
+    color: #1e293b;
+    border-radius: 0 0 1rem 1rem;
+}
+
+.game-shell .btn-outline {
+    border-color: rgba(255, 255, 255, 0.6);
+    color: #fff;
+}
+
+/* List cards — theme preview strip */
+.game-card-theme {
+    height: 6px;
+    border-radius: 4px 4px 0 0;
+    margin: -1.5rem -1.5rem 1rem -1.5rem;
+}
+.game-card-theme-quiz { background: linear-gradient(90deg, #4f46e5, #fbbf24); }
+.game-card-theme-market { background: linear-gradient(90deg, #047857, #fde68a); }
+.game-card-theme-space { background: linear-gradient(90deg, #0f172a, #38bdf8); }
+
+.game-question-figure img {
+    max-height: 280px;
+    object-fit: contain;
+    margin: 0 auto;
+    display: block;
+}
+
+.question-figure-thumb {
+    max-width: 140px;
+    max-height: 100px;
+    object-fit: contain;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #fff;
+}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}بازی‌های من{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center gap-3">
+        <a href="{% url 'accounts:dashboard_teacher' %}" class="btn btn-ghost btn-sm">← داشبورد</a>
+        <h1 class="text-2xl font-bold">بازی‌های ساخته‌شده</h1>
+    </div>
+
+    {% if games %}
+    <div class="grid gap-4 md:grid-cols-2">
+        {% for game in games %}
+        <div class="card bg-base-100 shadow">
+            <div class="card-body">
+                <h2 class="card-title">{{ game.title }}</h2>
+                <p class="text-sm text-gray-600">{{ game.target_label }} — {{ game.question_count }} سوال</p>
+                <div class="flex gap-2 flex-wrap">
+                    {% if game.is_published %}
+                    <span class="badge badge-success">منتشر شده</span>
+                    {% else %}
+                    <span class="badge badge-warning">پیش‌نویس</span>
+                    {% endif %}
+                    <span class="badge badge-outline">{{ game.get_theme_display }}</span>
+                </div>
+                <a href="{% url 'games:detail' game.pk %}" class="btn btn-primary btn-sm mt-2">جزئیات</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <span>هنوز بازی نساخته‌اید — از صفحه کتاب تأییدشده «ساخت بازی» را بزنید.</span>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}داشبورد معاون{% endblock %}
+{% block content %}
+<div class="card bg-base-100 shadow">
+    <div class="card-body">
+        <h1 class="card-title text-2xl">داشبورد معاون</h1>
+        <p>مدیریت کلاس‌ها، import دانش‌آموزان و گزارش کلی.</p>
+        {% if can_import %}
+        <div class="alert alert-info mt-4">
+            <span>معاون می‌تواند کل مدرسه را import کند (دانش‌آموز + پرسنل + والدین).</span>
+        </div>
+        <a href="{% url 'imports:import_users' %}" class="btn btn-primary mt-4">Import Excel</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

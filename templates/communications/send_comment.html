@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}پیام به معلم{% endblock %}
+{% block content %}
+<div class="card bg-base-100 shadow max-w-lg mx-auto">
+    <div class="card-body">
+        <h1 class="card-title">ارسال پیام به معلم</h1>
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <label class="form-control">
+                <span class="label-text">فرزند</span>
+                <select name="student_id" class="select select-bordered" required>
+                    {% for child in children %}
+                    <option value="{{ child.id }}">{{ child.get_full_name }} — {{ child.enrollment_label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="form-control">
+                <span class="label-text">متن پیام</span>
+                <textarea name="body" class="textarea textarea-bordered h-32" required></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">ارسال</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

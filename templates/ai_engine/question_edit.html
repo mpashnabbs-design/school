@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}ویرایش سوال{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-4">
+    {% if from_bank %}
+    <a href="{% url 'ai_engine:question_bank' %}{% if bank_query %}?{{ bank_query }}{% endif %}" class="btn btn-ghost btn-sm">← بازگشت به بانک سوالات</a>
+    {% else %}
+    <a href="{% url 'ai_engine:textbook_detail' textbook.pk %}" class="btn btn-ghost btn-sm">← بازگشت به {{ textbook.title }}</a>
+    {% endif %}
+    <div class="card bg-base-100 shadow">
+        <div class="card-body">
+            <h1 class="card-title text-xl">ویرایش سوال</h1>
+            <p class="text-sm text-gray-500">کتاب: {{ textbook.title }}</p>
+            {% if question.figure_image %}
+            <figure class="my-2">
+                <img src="{{ question.figure_image.url }}" alt="شکل سوال" class="max-w-md max-h-48 rounded border bg-white p-2">
+                <figcaption class="text-xs text-gray-500 mt-1">شکل از PDF — با استخراج مجدد به‌روز می‌شود</figcaption>
+            </figure>
+            {% endif %}
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                {% if from_bank %}
+                <input type="hidden" name="next" value="bank">
+                <input type="hidden" name="bank_query" value="{{ bank_query }}">
+                {% endif %}
+                {% for field in form %}
+                <div class="form-control">
+                    <label class="label"><span class="label-text">{{ field.label }}</span></label>
+                    {{ field }}
+                    {% if field.errors %}<p class="text-error text-sm">{{ field.errors.0 }}</p>{% endif %}
+                </div>
+                {% endfor %}
+                <div class="flex gap-2">
+                    <button type="submit" class="btn btn-primary">ذخیره</button>
+                    {% if from_bank %}
+                    <a href="{% url 'ai_engine:question_bank' %}{% if bank_query %}?{{ bank_query }}{% endif %}" class="btn btn-ghost">انصراف</a>
+                    {% else %}
+                    <a href="{% url 'ai_engine:textbook_detail' textbook.pk %}" class="btn btn-ghost">انصراف</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ game.title }}{% endblock %}
+{% block extra_head %}
+<link href="{% static 'css/games/play.css' %}" rel="stylesheet">
+<style>
+    /* fallback if CSS file cache miss */
+    #game-root.theme-quiz { background: linear-gradient(145deg, #4f46e5, #7c3aed); color: #fff; }
+    #game-root.theme-market { background: linear-gradient(145deg, #047857, #065f46); color: #fff; }
+    #game-root.theme-space { background: linear-gradient(180deg, #0f172a, #312e81); color: #fff; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="space-y-4 max-w-3xl mx-auto">
+    <div class="flex flex-wrap items-center gap-3">
+        <a href="{% url 'accounts:dashboard_student' %}" class="btn btn-ghost btn-sm">← بازگشت</a>
+        <h1 class="text-xl font-bold">{{ game.title }}</h1>
+        <span class="badge badge-outline">{{ game.get_theme_display }}</span>
+    </div>
+
+    <div id="game-error" class="alert alert-error hidden"></div>
+
+    <div id="game-root" class="game-shell rounded-2xl shadow-xl overflow-hidden">
+        <div id="game-play" class="p-6 space-y-5">
+            <div class="flex gap-4 items-start">
+                <img id="game-char" class="game-char-img" src="" alt="" width="72" height="72">
+                <div class="flex-1">
+                    <p id="game-char-name" class="font-bold text-lg"></p>
+                    <p id="game-char-msg" class="text-sm opacity-90 mt-1"></p>
+                </div>
+            </div>
+
+            <progress id="game-progress-bar" class="progress w-full" value="0" max="100"></progress>
+            <p id="game-progress" class="text-sm text-center"></p>
+
+            <div class="game-question-box rounded-xl p-5">
+                <span id="game-topic" class="badge badge-sm mb-2"></span>
+                <p id="game-question" class="text-lg font-medium leading-relaxed"></p>
+                <figure id="game-figure" class="game-question-figure hidden mt-4">
+                    <img id="game-figure-img" src="" alt="شکل سوال" class="max-w-full rounded-lg border border-white/30 bg-white/90 p-2">
+                </figure>
+            </div>
+
+            <div class="form-control">
+                <label class="label"><span class="label-text">پاسخ تو</span></label>
+                <input type="text" id="game-answer" class="input input-bordered input-lg w-full text-center"
+                    placeholder="جواب را بنویس…" autocomplete="off" dir="auto">
+                <p class="text-xs mt-2 opacity-75">بدون نوشتن جواب نمی‌توانی بروی سوال بعد.</p>
+            </div>
+
+            <div id="game-hint-box" class="alert alert-info hidden">
+                <div>
+                    <p class="font-bold text-sm">💡 راهنمایی معلم (AI)</p>
+                    <p id="game-hint-text" class="text-sm mt-1"></p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+                <button type="button" id="game-btn-next" class="btn btn-primary flex-1">ثبت و سوال بعد ▶</button>
+                <button type="button" id="game-btn-hint" class="btn btn-outline">💡 راهنمایی</button>
+            </div>
+        </div>
+
+        <div id="game-result" class="hidden p-6 space-y-4">
+            <h2 class="text-2xl font-bold text-center">گزارش عملکرد</h2>
+            <div class="stats stats-vertical sm:stats-horizontal shadow bg-base-100 w-full">
+                <div class="stat place-items-center">
+                    <div class="stat-title">نمره</div>
+                    <div id="report-score" class="stat-value text-primary">—</div>
+                </div>
+            </div>
+            <p id="report-summary" class="text-center text-sm"></p>
+            <div class="overflow-x-auto">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>سوال</th>
+                            <th>پاسخ تو</th>
+                            <th>نتیجه</th>
+                            <th>راهنما</th>
+                        </tr>
+                    </thead>
+                    <tbody id="report-rows"></tbody>
+                </table>
+            </div>
+            <a href="{% url 'accounts:dashboard_student' %}" class="btn btn-primary w-full">بازگشت به داشبورد</a>
+        </div>
+    </div>
+</div>
+<script>
+    window.SCHOOL_AI_GAME = {
+        id: {{ game.pk }},
+        title: "{{ game.title|escapejs }}",
+        theme: "{{ game.theme|default:'quiz' }}",
+        playUrl: "{% url 'games:api_play' pk=game.pk %}",
+        submitUrl: "{% url 'games:api_submit' pk=game.pk %}",
+        hintUrl: "{% url 'games:api_hint' pk=game.pk %}",
+        chars: {
+            quiz: "{% static 'img/games/char-quiz.svg' %}",
+            market: "{% static 'img/games/char-market.svg' %}",
+            space: "{% static 'img/games/char-space.svg' %}",
+        },
+    };
+</script>
+<script src="{% static 'js/games/play.js' %}"></script>
+{% endblock %}
