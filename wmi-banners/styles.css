@@ -1,0 +1,162 @@
+/* WMI Achievement Banner Themes — standalone */
+
+:root {
+  --banner-font: 'Vazirmatn', system-ui, sans-serif;
+}
+
+.wmi-banner {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--banner-font);
+  direction: rtl;
+  box-sizing: border-box;
+}
+
+.wmi-banner *, .wmi-banner *::before, .wmi-banner *::after { box-sizing: border-box; }
+
+.wmi-banner__bg { position: absolute; inset: 0; z-index: 0; }
+.wmi-banner__pattern { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.wmi-banner__glow { position: absolute; border-radius: 50%; filter: blur(60px); z-index: 1; pointer-events: none; }
+
+.wmi-banner__content {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; height: 100%; padding: 5%;
+}
+
+.wmi-banner__header { text-align: center; flex-shrink: 0; }
+.wmi-banner__school { font-size: 0.72em; font-weight: 500; opacity: 0.9; margin-bottom: 0.4em; }
+.wmi-banner__honor {
+  font-size: 0.55em; font-weight: 600; margin-bottom: 0.2em;
+  display: flex; align-items: center; justify-content: center; gap: 0.5em;
+}
+.wmi-banner__honor::before, .wmi-banner__honor::after { content: '✦'; font-size: 0.8em; opacity: 0.7; }
+.wmi-banner__wmi { font-size: 2.8em; font-weight: 900; line-height: 1; letter-spacing: 0.08em; margin: 0.1em 0; }
+.wmi-banner__competition { font-size: 0.62em; font-weight: 500; opacity: 0.85; }
+
+.wmi-banner__body {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  gap: 4%; padding: 2% 0; flex-direction: row;
+}
+.wmi-banner__photo-wrap { flex-shrink: 0; position: relative; width: 28%; aspect-ratio: 1; }
+.wmi-banner__photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wmi-banner__photo-placeholder {
+  width: 100%; height: 100%; display: flex; align-items: center;
+  justify-content: center; font-size: 3em; opacity: 0.5;
+}
+.wmi-banner__info {
+  flex: 1; text-align: center; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 0.6em;
+}
+.wmi-banner__name { font-size: 1.6em; font-weight: 800; line-height: 1.3; }
+.wmi-banner__award {
+  font-size: 0.85em; font-weight: 600; padding: 0.35em 1.2em;
+  border-radius: 2em; display: inline-flex; align-items: center; gap: 0.4em;
+}
+.wmi-banner__medal { flex-shrink: 0; width: 22%; display: flex; align-items: center; justify-content: center; }
+.wmi-banner__medal-icon { font-size: 4.5em; line-height: 1; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3)); }
+.wmi-banner__footer { text-align: center; flex-shrink: 0; font-size: 0.5em; opacity: 0.6; padding-top: 0.5em; }
+
+/* THEME: Aurora */
+.wmi-banner--aurora { color: #e8f4ff; }
+.wmi-banner--aurora .wmi-banner__bg { background: linear-gradient(135deg, #0f0c29, #302b63 40%, #24243e 70%, #0f3443); }
+.wmi-banner--aurora .wmi-banner__glow--1 { width: 50%; height: 50%; top: -10%; right: -10%; background: #7b2ff7; opacity: 0.4; }
+.wmi-banner--aurora .wmi-banner__glow--2 { width: 40%; height: 40%; bottom: 10%; left: -5%; background: #00d2ff; opacity: 0.35; }
+.wmi-banner--aurora .wmi-banner__pattern {
+  background-image: radial-gradient(circle at 20% 80%, rgba(123,47,247,0.3), transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(0,210,255,0.25), transparent 50%); opacity: 1;
+}
+.wmi-banner--aurora .wmi-banner__wmi {
+  background: linear-gradient(180deg, #c471f5, #fa71cd, #00d2ff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  filter: drop-shadow(0 0 20px rgba(196,113,245,0.5));
+}
+.wmi-banner--aurora .wmi-banner__photo-wrap {
+  border-radius: 50%; padding: 4px;
+  background: linear-gradient(135deg, #7b2ff7, #00d2ff, #fa71cd);
+  box-shadow: 0 0 30px rgba(123,47,247,0.5);
+}
+.wmi-banner--aurora .wmi-banner__photo, .wmi-banner--aurora .wmi-banner__photo-placeholder { border-radius: 50%; background: #1a1a3e; }
+.wmi-banner--aurora .wmi-banner__name { color: #fff; text-shadow: 0 0 20px rgba(0,210,255,0.4); }
+.wmi-banner--aurora .wmi-banner__award { background: rgba(123,47,247,0.3); border: 1px solid rgba(0,210,255,0.4); color: #a8e6ff; }
+
+/* THEME: Sunset */
+.wmi-banner--sunset { color: #fff8f0; }
+.wmi-banner--sunset .wmi-banner__bg { background: linear-gradient(160deg, #1a0a00, #4a1942 30%, #c94b4b 60%, #f7971e); }
+.wmi-banner--sunset .wmi-banner__glow--1 { width: 60%; height: 40%; bottom: 0; left: 20%; background: #f7971e; opacity: 0.5; }
+.wmi-banner--sunset .wmi-banner__glow--2 { width: 30%; height: 30%; top: 10%; right: 10%; background: #c94b4b; opacity: 0.4; }
+.wmi-banner--sunset .wmi-banner__wmi { color: #ffd700; text-shadow: 0 4px 20px rgba(255,165,0,0.6); }
+.wmi-banner--sunset .wmi-banner__photo-wrap {
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  padding: 5px; background: linear-gradient(180deg, #ffd700, #f7971e, #c94b4b);
+  box-shadow: 0 8px 32px rgba(255,100,0,0.4);
+}
+.wmi-banner--sunset .wmi-banner__photo, .wmi-banner--sunset .wmi-banner__photo-placeholder {
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); background: #2a1010;
+}
+.wmi-banner--sunset .wmi-banner__name { color: #fff; }
+.wmi-banner--sunset .wmi-banner__award { background: rgba(255,215,0,0.2); border: 2px solid rgba(255,215,0,0.5); color: #ffd700; }
+
+/* THEME: Rose */
+.wmi-banner--rose { color: #4a2040; }
+.wmi-banner--rose .wmi-banner__bg { background: linear-gradient(180deg, #fce4ec, #f8bbd0 40%, #f48fb1 70%, #ec407a); }
+.wmi-banner--rose .wmi-banner__glow--1 { width: 50%; height: 50%; top: -15%; left: -10%; background: #fff; opacity: 0.3; }
+.wmi-banner--rose .wmi-banner__school, .wmi-banner--rose .wmi-banner__competition, .wmi-banner--rose .wmi-banner__honor { color: #6d1b3d; }
+.wmi-banner--rose .wmi-banner__wmi { color: #b76e79; text-shadow: 0 2px 8px rgba(183,110,121,0.4); }
+.wmi-banner--rose .wmi-banner__photo-wrap {
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; padding: 5px;
+  background: linear-gradient(135deg, #b76e79, #e8b4b8, #d4af37);
+  box-shadow: 0 8px 24px rgba(183,110,121,0.35);
+}
+.wmi-banner--rose .wmi-banner__photo, .wmi-banner--rose .wmi-banner__photo-placeholder {
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #fce4ec;
+}
+.wmi-banner--rose .wmi-banner__name { color: #4a1942; }
+.wmi-banner--rose .wmi-banner__award { background: rgba(255,255,255,0.6); border: 1px solid rgba(183,110,121,0.4); color: #6d1b3d; }
+.wmi-banner--rose .wmi-banner__footer { color: #6d1b3d; }
+
+/* THEME: Emerald */
+.wmi-banner--emerald { color: #e8f5e9; }
+.wmi-banner--emerald .wmi-banner__bg { background: linear-gradient(145deg, #0a1f0a, #1b4332 35%, #2d6a4f 65%, #40916c); }
+.wmi-banner--emerald .wmi-banner__glow--1 { width: 45%; height: 45%; top: 5%; right: 5%; background: #d4af37; opacity: 0.2; }
+.wmi-banner--emerald .wmi-banner__wmi { color: #d4af37; text-shadow: 0 2px 12px rgba(212,175,55,0.5); }
+.wmi-banner--emerald .wmi-banner__photo-wrap {
+  transform: rotate(45deg); padding: 4px; width: 22% !important;
+  background: linear-gradient(135deg, #d4af37, #52b788);
+  box-shadow: 0 0 24px rgba(212,175,55,0.4);
+}
+.wmi-banner--emerald .wmi-banner__photo, .wmi-banner--emerald .wmi-banner__photo-placeholder {
+  transform: rotate(-45deg) scale(1.42); background: #0a1f0a;
+}
+.wmi-banner--emerald .wmi-banner__name { color: #fff; }
+.wmi-banner--emerald .wmi-banner__award { background: rgba(212,175,55,0.15); border: 1px solid rgba(212,175,55,0.4); color: #d4af37; }
+
+/* THEME: Cosmic */
+.wmi-banner--cosmic { color: #e0e7ff; }
+.wmi-banner--cosmic .wmi-banner__bg { background: radial-gradient(ellipse at 30% 20%, #1e1b4b, #0f0a2e 50%, #030014); }
+.wmi-banner--cosmic .wmi-banner__glow--1 { width: 55%; height: 55%; top: 20%; left: 10%; background: #6366f1; opacity: 0.25; }
+.wmi-banner--cosmic .wmi-banner__glow--2 { width: 35%; height: 35%; bottom: 15%; right: 15%; background: #ec4899; opacity: 0.2; }
+.wmi-banner--cosmic .wmi-banner__pattern {
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.8), transparent),
+    radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1px 1px at 90% 70%, rgba(255,255,255,0.6), transparent);
+  opacity: 1;
+}
+.wmi-banner--cosmic .wmi-banner__wmi {
+  background: linear-gradient(180deg, #818cf8, #c084fc, #f472b6);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  filter: drop-shadow(0 0 16px rgba(129,140,248,0.5));
+}
+.wmi-banner--cosmic .wmi-banner__photo-wrap {
+  border-radius: 12px; padding: 3px;
+  background: linear-gradient(135deg, #6366f1, #818cf8, #c084fc);
+  box-shadow: 0 0 20px rgba(99,102,241,0.5);
+}
+.wmi-banner--cosmic .wmi-banner__photo, .wmi-banner--cosmic .wmi-banner__photo-placeholder { border-radius: 10px; background: #0f0a2e; }
+.wmi-banner--cosmic .wmi-banner__name { color: #c7d2fe; }
+.wmi-banner--cosmic .wmi-banner__award { background: rgba(99,102,241,0.2); border: 1px solid rgba(129,140,248,0.4); color: #a5b4fc; }
+
+.wmi-banner__medal-icon--gold { filter: drop-shadow(0 0 12px rgba(255,215,0,0.6)); }
+.wmi-banner__medal-icon--silver { filter: drop-shadow(0 0 12px rgba(192,192,192,0.6)); }
+.wmi-banner__medal-icon--bronze { filter: drop-shadow(0 0 12px rgba(205,127,50,0.6)); }
+.wmi-banner__medal-icon--merit { filter: drop-shadow(0 0 12px rgba(99,102,241,0.6)); }
