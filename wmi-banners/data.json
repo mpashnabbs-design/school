@@ -1,0 +1,34 @@
+{
+  "school_name": "دبستان دخترانه معرفت هوشمند و دوزبانه",
+  "competition_title": "مسابقات بین‌المللی ریاضی در ایران ۱۴۰۵",
+  "competition_short": "WMI",
+  "students": [
+    {
+      "id": "rasta",
+      "name": "رستا ربیعی",
+      "award": "bronze",
+      "award_label": "مدال برنز",
+      "photo": null
+    },
+    {
+      "id": "yasna",
+      "name": "یسنا رمضانی",
+      "award": "merit",
+      "award_label": "نشان شایستگی",
+      "photo": null
+    }
+  ],
+  "themes": [
+    {"id": "aurora", "label": "شفق قطبی"},
+    {"id": "sunset", "label": "غروب آتشین"},
+    {"id": "rose", "label": "باغ رز"},
+    {"id": "emerald", "label": "زمرد جنگلی"},
+    {"id": "cosmic", "label": "رویای کیهانی"}
+  ],
+  "awards": {
+    "gold": {"label": "مدال طلا", "icon": "🥇"},
+    "silver": {"label": "مدال نقره", "icon": "🥈"},
+    "bronze": {"label": "مدال برنز", "icon": "🥉"},
+    "merit": {"label": "نشان شایستگی", "icon": "⭐"}
+  }
+}
